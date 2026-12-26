@@ -173,10 +173,12 @@ void Scheduler::initializeIdleTimer(PhysicalDisplayId displayId) {
                                 }},
              .vrr = {.onReset =
                              [this, displayId] {
+                                 applyPolicy(&Policy::idleTimers, TimerState::Reset, displayId);
                                  mSchedulerCallback.vrrDisplayIdle(displayId, false);
                              },
                      .onExpired =
                              [this, displayId] {
+                                 applyPolicy(&Policy::idleTimers, TimerState::Expired, displayId);
                                  mSchedulerCallback.vrrDisplayIdle(displayId, true);
                              }}});
 }
@@ -1407,10 +1409,14 @@ void Scheduler::promotePacesetterDisplay(PromotionParams params,
                                     }},
                  .vrr = {.onReset =
                                  [this, pacesetterId] {
+                                     applyPolicy(&Policy::idleTimers, TimerState::Reset,
+                                                 *pacesetterId);
                                      mSchedulerCallback.vrrDisplayIdle(*pacesetterId, false);
                                  },
                          .onExpired =
                                  [this, pacesetterId] {
+                                     applyPolicy(&Policy::idleTimers, TimerState::Expired,
+                                                 *pacesetterId);
                                      mSchedulerCallback.vrrDisplayIdle(*pacesetterId, true);
                                  }}});
 

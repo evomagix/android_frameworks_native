@@ -62,6 +62,8 @@ public:
                                           const sk_sp<SkImage> blurInput,
                                           const SkRect& blurRect) const override;
 
+    bool supportsScaledInput() const override { return true; }
+
 private:
     sk_sp<SkShader> makeBlurShader(const sk_sp<SkImage>& blurredImage, const SkMatrix& blurMatrix,
                                    const SkRect& blurRect) const override;

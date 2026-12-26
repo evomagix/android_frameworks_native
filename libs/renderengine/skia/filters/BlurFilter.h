@@ -86,7 +86,17 @@ public:
         return true;
     }
 
+    // Whether generateTemporaryImage() honours setInputImageScale().
+    virtual bool supportsScaledInput() const { return false; }
+
+    // Scale of the blur input relative to blurRect's coordinates.
+    void setInputImageScale(float scale) { mInputImageScale = scale; }
+
+    bool drawsPlainBlur() const { return !mLiquidGlass; }
+
 protected:
+    float mInputImageScale = 1.0f;
+
     virtual sk_sp<SkShader> makeBlurShader(const sk_sp<SkImage>& blurredImage,
                                            const SkMatrix& blurMatrix,
                                            const SkRect& blurRect) const;
