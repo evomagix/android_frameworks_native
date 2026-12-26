@@ -1132,7 +1132,10 @@ void SkiaRenderEngine::drawLayersInternal(
                         requiresCrossFadeWithBlurInput = true;
                     }
                     for (auto region : layer.blurRegions) {
-                        if (region.blurRadius < mBlurFilter->getMaxCrossFadeRadius()) {
+                        if (region.blurRadius < mBlurFilter->getMaxCrossFadeRadius() ||
+                            (region.blurRadius > 0 &&
+                             mBlurFilter->glassSamplesInput(region.material) &&
+                             !getBlurRRect(region).isRect())) {
                             requiresCrossFadeWithBlurInput = true;
                         }
                     }

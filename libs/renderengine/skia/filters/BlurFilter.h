@@ -78,6 +78,9 @@ public:
     // Picks Liquid Glass or plain blur for the display about to be drawn.
     void setDisplay(const std::string& namePlusId);
 
+    // Whether a rounded region of this material samples the unblurred input whatever its radius.
+    bool glassSamplesInput(int32_t material) const;
+
     virtual void preallocateBuffers(SkiaGpuContext* context, ui::Size size) {}
     virtual bool areBuffersPreallocated(const SkiaGpuContext* context, ui::Size displaySize) const {
         return true;
