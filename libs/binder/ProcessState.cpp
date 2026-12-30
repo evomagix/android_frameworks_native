@@ -36,6 +36,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <sched.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/ioctl.h>
@@ -45,7 +46,7 @@
 #include <unistd.h>
 #include <mutex>
 
-#define BINDER_VM_SIZE ((1 * 1024 * 1024) - sysconf(_SC_PAGE_SIZE) * 2)
+#define BINDER_VM_SIZE ((4 * 1024 * 1024) - sysconf(_SC_PAGE_SIZE) * 2)
 #define DEFAULT_MAX_BINDER_THREADS 15
 #define DEFAULT_ENABLE_ONEWAY_SPAM_DETECTION 1
 
@@ -58,6 +59,13 @@ const char* kDefaultDriver = "/dev/vndbinder";
 #else
 const char* kDefaultDriver = "/dev/binder";
 #endif
+
+#ifdef BINDER_WITH_KERNEL_IPC
+static constexpr inline int schedPolicyMask(int policy, int priority) {
+    return (priority & FLAT_BINDER_FLAG_PRIORITY_MASK) |
+            ((policy & 3) << FLAT_BINDER_FLAG_SCHED_POLICY_SHIFT);
+}
+#endif // BINDER_WITH_KERNEL_IPC
 
 // -------------------------------------------------------------------------
 
@@ -238,6 +246,12 @@ bool ProcessState::becomeContextManager()
     flat_binder_object obj {
         .flags = FLAT_BINDER_FLAG_TXN_SECURITY_CTX,
     };
+#ifdef BINDER_WITH_KERNEL_IPC
+    int policy = SCHED_FIFO;
+    int minPriority = sched_get_priority_min(policy);
+    obj.flags |= schedPolicyMask(policy, minPriority);
+    obj.flags |= FLAT_BINDER_FLAG_INHERIT_RT;
+#endif // BINDER_WITH_KERNEL_IPC
 
     int result = ioctl(mDriverFD, BINDER_SET_CONTEXT_MGR_EXT, &obj);
 
